@@ -129,14 +129,9 @@ T0 = T0_body;
 % Tsd(t) = T0 * Td(t)
 N = length(t);
 Tsd = zeros(4,4,N);
-for i=1:N
-    N = length(t);
-    Tsd = zeros(4,4,N);
-    for i = 1:N
-        Td = [eye(3), [x(i); y(i); 0]; 0, 0, 0, 1];
-        Tsd(:,:,i) = T0 * Td;
-    end
-    
+for i = 1:N
+    Td = [eye(3), [x(i); y(i); 0]; 0, 0, 0, 1];
+    Tsd(:,:,i) = T0 * Td;
 end
 %%
 %[text] (Plot (x,y,z) in the s frame
@@ -179,9 +174,12 @@ f = waitbar(0,['Inverse Kinematics (1/',num2str(N),') complete.']);
 for i=2:N
     % TODO: use previous solution as current guess
     % initialguess = ...
+    initialguess = thetaAll(:,i-1);
 
     % TODO: calculate thetaSol for Tsd(:,:,i) with initial guess
     % [thetaSol, success] = ...
+    [thetaSol, success] = ECE569_IKinBody(B,M,Tsd(:,:,i),initialguess,1e-6,1e-6);
+ 
     if (~success)
         close(f);
         error('Error. \nCould not perform IK at index %d.',i)
@@ -205,6 +203,7 @@ actualTsd = zeros(4,4,N);
 for i=1:N
     % TODO: use forward kinematics to calculate Tsd from our thetaAll
     % actualTsd(:,:,i) = ... 
+    actualTsd(:,:,i) = ECE569_FKinBody(M, B, thetaAll(:,i));
 end
 
 xs = actualTsd(1,4,:);
@@ -226,9 +225,10 @@ hold off
 %[text] Verify that the end effector does not enter a kinematic singularity, by plotting the mu3 manipulability measure
 mu3s = zeros(N,1);
 for i=1:N
-    Jb = ...                  % calculate body jacobian for thetaAll(:, i)
-    Jv = ...                  % get the last three rows of Jb
-    mu3s(i) = sqrt(det(...)); % mu3 = sqrt(det(Jv Jv^T))
+    Jb = ECE569_JacobianBody(B, thetaAll(:, i));                 % calculate body jacobian for thetaAll(:, i)
+    Jv = Jb(4:6, :);                      % get the last three rows of Jb
+    mu3s(i) = sqrt(det(Jv * Jv')); % mu3 = sqrt(det(Jv Jv^T))
+   
 end
 plot(t, mu3s)
 title('Manipulability')
@@ -244,5 +244,5 @@ led = ones(N,1);
 data = [t' thetaAll' led];
 
 % TODO: change the csv filename to your purdue ID
-% writematrix(data, 'ldihel.csv')
+writematrix(data, 'aldana0.csv')
 % writematrix(data, 'ldihel_bonus.csv') % only need to submit the bonus trajectory to Brightspace
