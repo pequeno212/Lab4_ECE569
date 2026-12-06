@@ -19,4 +19,6 @@ function invT = ECE569_TransInv(T)
 
 [R, p] = ECE569_TransToRp(T);
 % invT = ...
+
+invT = [R', -R' * p; 0, 0, 0, 1];
 end

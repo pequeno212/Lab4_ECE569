@@ -130,7 +130,13 @@ T0 = T0_body;
 N = length(t);
 Tsd = zeros(4,4,N);
 for i=1:N
-    % Tsd(:,:,i) = ...
+    N = length(t);
+    Tsd = zeros(4,4,N);
+    for i = 1:N
+        Td = [eye(3), [x(i); y(i); 0]; 0, 0, 0, 1];
+        Tsd(:,:,i) = T0 * Td;
+    end
+    
 end
 %%
 %[text] (Plot (x,y,z) in the s frame
