@@ -18,4 +18,12 @@ function V = ECE569_se3ToVec(se3mat)
 %     6
 
 % V = ... TODO
+V = zeros(6,1);
+V(1) = se3mat(3,2);
+V(2) = se3mat(1,3);
+V(3) = -se3mat(1,2);
+V(4) = se3mat(1,4);
+V(5) = se3mat(2,4);
+V(6) = se3mat(3,4);
+
 end
