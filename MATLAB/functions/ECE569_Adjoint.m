@@ -17,5 +17,11 @@ function AdT = ECE569_Adjoint(T)
 %     3     0     0     0     0    -1
 %     0     0     0     0     1     0
 [R, p] = ECE569_TransToRp(T);
+disp(p)
 % AdT = ... TODO
+
+AdT = zeros(6);
+%pSkew = se3toMat
+pSkew = [0, -p(3), p(2); p(3), 0, -p(1); -p(2), p(1), 0];
+AdT = [R, zeros(3); pSkew * R, R];
 end
